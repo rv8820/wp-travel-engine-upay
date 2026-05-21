@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>UPAY Payment Gateway - Webhook Integration Documentation</title>
+    <style>
+        @page { margin: 2cm; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            color: #333;
+        }
+        h1 { color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 10px; page-break-after: avoid; }
+        h2 { color: #34495e; border-bottom: 2px solid #bdc3c7; padding-bottom: 5px; margin-top: 30px; page-break-after: avoid; }
+        h3 { color: #7f8c8d; margin-top: 20px; page-break-after: avoid; }
+        code { 
+            background: #f4f4f4; 
+            padding: 2px 6px; 
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        pre { 
+            background: #2c3e50; 
+            color: #ecf0f1;
+            padding: 15px; 
+            border-radius: 5px;
+            overflow-x: auto;
+            page-break-inside: avoid;
+        }
+        pre code { background: transparent; color: #ecf0f1; }
+        table { 
+            border-collapse: collapse; 
+            width: 100%; 
+            margin: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            page-break-inside: avoid;
+        }
+        th, td { 
+            border: 1px solid #ddd; 
+            padding: 10px; 
+            text-align: left; 
+        }
+        th { 
+            background-color: #3498db; 
+            color: white;
+            font-weight: bold;
+        }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        ul { margin: 10px 0; padding-left: 30px; }
+        li { margin: 5px 0; }
+        strong { color: #2c3e50; }
+        hr { border: none; border-top: 2px solid #ddd; margin: 30px 0; }
+        .print-btn { 
+            position: fixed; 
+            top: 20px; 
+            right: 20px; 
+            padding: 10px 20px; 
+            background: #3498db; 
+            color: white; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .print-btn:hover { background: #2980b9; }
+        @media print {
+            .print-btn { display: none; }
+            body { padding: 0; }
+        }
+    </style>
+</head>
+<body>
+    <button class="print-btn" onclick="window.print()">📄 Print to PDF</button>
+<h1>UPAY Payment Gateway - Webhook Integration Documentation</h1>
+<h2>WP Travel Engine Integration for DiwaTravel.com.ph</h2><br><br><hr><br><br><h2>Overview</h2><br><br>This document describes the webhook endpoint that UPAY should call to notify our system when a payment is completed. This integration allows real-time payment status updates for booking transactions on <strong>diwatravel.com</strong>.<br><br><hr><br><br><h2>Webhook Endpoint</h2><br><br><strong>URL:</strong> <code>https://diwatravel.com/wp-json/wte-upay/v1/webhook</code><br><br><strong>Method:</strong> <code>POST</code><br><br><strong>Content-Type:</strong> <code>application/json</code><br><br><strong>Authentication:</strong> None required (webhook validates transaction data internally)<br><br><hr><br><br><h2>Request Format</h2><br><br>UPAY should send a POST request to our webhook endpoint with the following JSON payload when a payment transaction is completed (success or failure).<br><br><h3>Request Parameters</h3><br><br><table>
+<tr><td>Parameter Name</td><td>Mandatory</td><td>Type</td><td>Description</td><td>Sample Value</td></tr>
+<tr><td>amount</td><td>Yes</td><td>String</td><td>Total amount paid</td><td>"10.00"</td></tr>
+<tr><td>email</td><td>Yes</td><td>String</td><td>Customer email address</td><td>"customer@email.com"</td></tr>
+<tr><td>mobileNumber</td><td>Yes</td><td>String</td><td>Customer mobile number</td><td>"09171234567"</td></tr>
+<tr><td>paymentMethod</td><td>Yes</td><td>String</td><td>Payment method used</td><td>"Gcash", "UB Online", "Paygate"</td></tr>
+<tr><td>status</td><td>Yes</td><td>String</td><td>Transaction status</td><td>"S" = Success, "F" = Failed</td></tr>
+<tr><td>transactionNumber</td><td>Yes</td><td>String</td><td>UPAY-generated transaction ID</td><td>"8839712304261113490"</td></tr>
+<tr><td>referenceNumber</td><td>Yes</td><td>String</td><td>Booking reference number provided by DiwaTravel</td><td>"{booking_id}-{payment_id}-{timestamp}"</td></tr>
+</table><br><br><h3>Sample Request</h3><br><br><pre><code>{
+  "amount": "12500.00",
+  "email": "traveler@example.com",
+  "mobileNumber": "09171234567",
+  "paymentMethod": "Gcash",
+  "status": "S",
+  "transactionNumber": "8839712304261113490",
+  "referenceNumber": "1234-5678-1732176000"
+}</code></pre><br><br><h3>cURL Example</h3><br><br><pre><code>curl --location 'https://diwatravel.com/wp-json/wte-upay/v1/webhook' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "amount": "12500.00",
+  "email": "traveler@example.com",
+  "mobileNumber": "09171234567",
+  "paymentMethod": "Gcash",
+  "status": "S",
+  "transactionNumber": "8839712304261113490",
+  "referenceNumber": "1234-5678-1732176000"
+}'</code></pre><br><br><hr><br><br><h2>Response Format</h2><br><br>Our webhook will respond with a JSON object indicating whether the webhook was processed successfully.<br><br><h3>Success Response (HTTP 200)</h3><br><br>When the webhook is received and processed successfully:<br><br><pre><code>{
+  "success": true,
+  "message": "Payment status updated successfully",
+  "booking_id": 1234,
+  "payment_id": 5678,
+  "upay_transaction_id": "8839712304261113490"
+}</code></pre><br><br><h3>Test Webhook Response (HTTP 200)</h3><br><br>When receiving test webhooks (with non-existent reference numbers):<br><br><pre><code>{
+  "success": true,
+  "message": "Webhook received but payment not found (likely a test webhook)",
+  "transaction_id": "8839712304261113490"
+}</code></pre><br><br><h3>Error Response (HTTP 400/500)</h3><br><br>When there's an error processing the webhook:<br><br><pre><code>{
+  "success": false,
+  "message": "Error description here"
+}</code></pre><br><br><hr><br><br><h2>Reference Number Format</h2><br><br>The <code>referenceNumber</code> parameter is crucial for matching payments to bookings. DiwaTravel generates reference numbers in the following format:<br><br><strong>Format:</strong> <code>{booking_id}-{payment_id}-{timestamp}</code><br><br><strong>Example:</strong> <code>1234-5678-1732176000</code><br><br>Where:
+<ul><li><code>booking_id</code> = WordPress booking post ID</li>
+<li><code>payment_id</code> = WordPress payment post ID  </li>
+<li><code>timestamp</code> = Unix timestamp when payment was initiated</li>
+</ul>
+<strong>Important:</strong> UPAY must return this exact reference number in the webhook payload so we can match it to the correct booking.<br><br><hr><br><br><h2>Payment Status Mapping</h2><br><br><table>
+<tr><td>UPAY Status Code</td><td>Description</td><td>Action in WP Travel Engine</td></tr>
+<tr><td>S</td><td>Success</td><td>Update booking status to "Booked", payment status to "Paid"</td></tr>
+<tr><td>F</td><td>Failed</td><td>Log failure, keep booking in "Pending" status</td></tr>
+</table><br><br><hr><br><br><h2>Webhook Processing Flow</h2><br><br>When UPAY sends a webhook notification:<br><br>1. <strong>Validate Request Data</strong>
+   - Check all required fields are present
+   - Validate status is "S" or "F"<br><br>2. <strong>Find Payment Record</strong>
+   - Parse <code>referenceNumber</code> to extract payment_id
+   - Look up payment in WordPress database<br><br>3. <strong>Verify Transaction</strong>
+   - Match payment amount with webhook amount
+   - Store UPAY transaction number<br><br>4. <strong>Update Booking Status</strong> (if status = "S")
+   - Change booking status from "Pending" to "Booked"
+   - Update payment status to "Paid"
+   - Store payment method and UPAY transaction ID
+   - Trigger booking confirmation email<br><br>5. <strong>Return Response</strong>
+   - Return HTTP 200 with success JSON
+   - Log transaction details for auditing<br><br><hr><br><br><h2>Security & Validation</h2><br><br><ul><li>All webhook requests are validated for required fields</li>
+<li>Reference numbers must match the expected format</li>
+<li>Payment amounts are verified against booking records</li>
+<li>All webhook activity is logged for security auditing</li>
+<li>Invalid or malformed requests return HTTP 400</li>
+</ul>
+<hr><br><br><h2>Testing</h2><br><br><h3>Test Mode Endpoint</h3><br><br>The same endpoint works for both test and production:
+<ul><li><strong>URL:</strong> <code>https://diwatravel.com/wp-json/wte-upay/v1/webhook</code></li>
+</ul>
+<h3>Testing Checklist</h3><br><br><ul><li>✅ Send successful payment webhook (status = "S")</li>
+<li>✅ Send failed payment webhook (status = "F")</li>
+<li>✅ Verify response is HTTP 200</li>
+<li>✅ Verify response JSON contains <code>"success": true</code></li>
+<li>✅ Test with invalid reference number (should return success but log as test)</li>
+<li>✅ Test with missing required fields (should return HTTP 400)</li>
+</ul>
+<hr><br><br><h2>Technical Notes</h2><br><br><h3>Implementation Details</h3><br><br><ul><li><strong>Platform:</strong> WordPress 5.9+</li>
+<li><strong>Framework:</strong> WP Travel Engine 6.7.0+</li>
+<li><strong>Webhook Handler:</strong> REST API endpoint (<code>/wp-json/wte-upay/v1/webhook</code>)</li>
+<li><strong>Response Time:</strong> < 2 seconds typical</li>
+<li><strong>Timeout:</strong> 30 seconds maximum</li>
+</ul>
+<h3>Error Handling</h3><br><br><ul><li>Missing required fields → HTTP 400 Bad Request</li>
+<li>Invalid reference number → HTTP 200 (logged as test webhook)</li>
+<li>Database error → HTTP 500 Internal Server Error</li>
+<li>All errors are logged with transaction details</li>
+</ul>
+<h3>Retry Policy</h3><br><br>If UPAY doesn't receive HTTP 200 response:
+<ul><li>Recommended: Retry up to 3 times with exponential backoff</li>
+<li>Retry intervals: 1 minute, 5 minutes, 15 minutes</li>
+</ul>
+<hr><br><br><h2>Contact & Support</h2><br><br>For technical questions or webhook integration issues:<br><br><strong>Website:</strong> diwatravel.com  
+<strong>Technical Contact:</strong> rv8820@gmail.com  
+<strong>Plugin:</strong> WP Travel Engine - UPAY Payment Gateway v1.0.0<br><br><hr><br><br><h2>Revision History</h2><br><br><table>
+<tr><td>Version</td><td>Date</td><td>Changes</td></tr>
+<tr><td>1.0</td><td>2026-05-21</td><td>Initial webhook specification</td></tr>
+</table><br><br><hr><br><br><strong>END OF DOCUMENT</strong>
+
+</body>
+</html>
