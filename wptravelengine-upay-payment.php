@@ -1,0 +1,98 @@
+<?php
+/**
+ * Plugin Name: WP Travel Engine - UPAY Payment
+ * Plugin URI: https://github.com/rv8820/wp-travel-engine-upay
+ * Description: UPAY Payment Gateway integration for WP Travel Engine (UnionBank)
+ * Version: 1.0.0
+ * Author: WP Travel Engine
+ * Author URI: https://wptravelengine.com/
+ * License: GPL-2.0+
+ * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
+ * Text Domain: wptravelengine-upay-payment
+ * Domain Path: /languages
+ * Requires at least: 5.9
+ * Requires PHP: 7.4
+ */
+
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+// Define plugin constants
+define( 'WPTRAVELENGINE_UPAY_VERSION', '1.0.0' );
+define( 'WPTRAVELENGINE_UPAY_FILE_PATH', __FILE__ );
+define( 'WPTRAVELENGINE_UPAY_ABSPATH', dirname( WPTRAVELENGINE_UPAY_FILE_PATH ) . '/' );
+define( 'WPTRAVELENGINE_UPAY_BASE_PATH', plugin_basename( WPTRAVELENGINE_UPAY_FILE_PATH ) );
+define( 'WPTRAVELENGINE_UPAY_BASE_NAME', dirname( plugin_basename( WPTRAVELENGINE_UPAY_FILE_PATH ) ) );
+
+/**
+ * Check if WP Travel Engine is active
+ */
+function wptravelengine_upay_check_compatibility() {
+    if ( ! defined( 'WP_TRAVEL_ENGINE_VERSION' ) ) {
+        add_action( 'admin_notices', 'wptravelengine_upay_admin_notice' );
+        return false;
+    }
+    return true;
+}
+
+/**
+ * Display admin notice if WP Travel Engine is not active
+ */
+function wptravelengine_upay_admin_notice() {
+    ?>
+    <div class="notice notice-error">
+        <p>
+            <?php
+            echo wp_kses_post(
+                sprintf(
+                    __( '<strong>WP Travel Engine - UPAY Payment</strong> requires WP Travel Engine to be installed and activated. Please install <a href="%s" target="_blank">WP Travel Engine</a>.', 'wptravelengine-upay-payment' ),
+                    'https://wordpress.org/plugins/wp-travel-engine/'
+                )
+            );
+            ?>
+        </p>
+    </div>
+    <?php
+}
+
+/**
+ * PSR-4 Autoloader for WPTravelEngineUpay namespace
+ */
+spl_autoload_register( function ( $class ) {
+    // Only autoload classes in our namespace
+    $prefix = 'WPTravelEngineUpay\\';
+    $base_dir = WPTRAVELENGINE_UPAY_ABSPATH . 'includes/';
+
+    // Check if the class uses the namespace prefix
+    $len = strlen( $prefix );
+    if ( strncmp( $prefix, $class, $len ) !== 0 ) {
+        return;
+    }
+
+    // Get the relative class name
+    $relative_class = substr( $class, $len );
+
+    // Replace namespace separators with directory separators
+    $file = $base_dir . str_replace( '\\', '/', $relative_class ) . '.php';
+
+    // If the file exists, require it
+    if ( file_exists( $file ) ) {
+        require $file;
+    }
+} );
+
+/**
+ * Initialize the plugin
+ */
+function wptravelengine_upay_payment_init() {
+    // Check compatibility
+    if ( ! wptravelengine_upay_check_compatibility() ) {
+        return;
+    }
+
+    // Initialize plugin
+    WPTravelEngineUpay\Plugin::instance();
+}
+add_action( 'plugins_loaded', 'wptravelengine_upay_payment_init', 9 );
