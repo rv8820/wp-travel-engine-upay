@@ -5,13 +5,13 @@
 
 ## Overview
 
-This document describes the webhook endpoint that UPAY should call to notify our system when a payment is completed. This integration allows real-time payment status updates for booking transactions on **diwatravel.com.ph**.
+This document describes the webhook endpoint that UPAY should call to notify our system when a payment is completed. This integration allows real-time payment status updates for booking transactions on **diwatravel.com**.
 
 ---
 
 ## Webhook Endpoint
 
-**URL:** `https://diwatravel.com.ph/wp-json/wte-upay/v1/webhook`
+**URL:** `https://diwatravel.com/wp-json/wte-upay/v1/webhook`
 
 **Method:** `POST`
 
@@ -54,7 +54,7 @@ UPAY should send a POST request to our webhook endpoint with the following JSON 
 ### cURL Example
 
 ```bash
-curl --location 'https://diwatravel.com.ph/wp-json/wte-upay/v1/webhook' \
+curl --location 'https://diwatravel.com/wp-json/wte-upay/v1/webhook' \
 --header 'Content-Type: application/json' \
 --data-raw '{
   "amount": "12500.00",
@@ -181,7 +181,7 @@ When UPAY sends a webhook notification:
 ### Test Mode Endpoint
 
 The same endpoint works for both test and production:
-- **URL:** `https://diwatravel.com.ph/wp-json/wte-upay/v1/webhook`
+- **URL:** `https://diwatravel.com/wp-json/wte-upay/v1/webhook`
 
 ### Testing Checklist
 
@@ -223,7 +223,7 @@ If UPAY doesn't receive HTTP 200 response:
 
 For technical questions or webhook integration issues:
 
-**Website:** diwatravel.com.ph  
+**Website:** diwatravel.com  
 **Technical Contact:** rv8820@gmail.com  
 **Plugin:** WP Travel Engine - UPAY Payment Gateway v1.0.0
 

@@ -54,7 +54,7 @@ Navigate to: **WP Travel Engine → Settings → Payment Gateways → UPAY**
 Copy your webhook URL and configure it in your UPAY merchant dashboard:
 
 ```
-https://diwatravel.com.ph/wp-json/wte-upay/v1/webhook
+https://diwatravel.com/wp-json/wte-upay/v1/webhook
 ```
 
 **Important:** This webhook URL must be configured in your UPAY account for automatic payment status updates to work.
@@ -66,7 +66,7 @@ The webhook endpoint receives payment notifications from UPAY and automatically 
 ### Webhook URL
 
 ```
-https://diwatravel.com.ph/wp-json/wte-upay/v1/webhook
+https://diwatravel.com/wp-json/wte-upay/v1/webhook
 ```
 
 ### Expected Webhook Format
@@ -129,7 +129,7 @@ Customer → Checkout → UPAY Payment Page → Payment Success
 You can test the webhook endpoint using curl:
 
 ```bash
-curl -X POST https://diwatravel.com.ph/wp-json/wte-upay/v1/webhook \
+curl -X POST https://diwatravel.com/wp-json/wte-upay/v1/webhook \
   -H "Content-Type: application/json" \
   -d '{
     "amount": "1000.00",
@@ -150,7 +150,7 @@ curl -X POST https://diwatravel.com.ph/wp-json/wte-upay/v1/webhook \
 
 **Solutions:**
 1. Check webhook URL is configured correctly in UPAY dashboard
-2. Verify webhook endpoint is accessible: `https://diwatravel.com.ph/wp-json/wte-upay/v1/webhook`
+2. Verify webhook endpoint is accessible: `https://diwatravel.com/wp-json/wte-upay/v1/webhook`
 3. Check WordPress error logs for webhook errors
 4. Verify UPAY is sending the correct `referenceNumber` format
 
@@ -212,7 +212,7 @@ grep "UPAY" /wp-content/debug.log
 
 ## Support
 
-**Website:** diwatravel.com.ph  
+**Website:** diwatravel.com  
 **Email:** rv8820@gmail.com  
 **Plugin Version:** 1.0.0  
 **Documentation:** [UPAY_WEBHOOK_INTEGRATION.md](UPAY_WEBHOOK_INTEGRATION.md)
